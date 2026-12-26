@@ -348,11 +348,12 @@ class SearchBuilderOptions extends Ext
 	 *
 	 * @param Query $query Database query object
 	 * @param mixed $data  SearchBuilder condition parameters
+	 * @param Editor $host Host Editor instance
 	 *
 	 * @internal For use when processing an SSP request to add the require
 	 * conditions.
 	 */
-	public static function ssp($query, $data)
+	public static function ssp($query, $data, $host)
 	{
 		$first = true;
 
@@ -391,117 +392,120 @@ class SearchBuilderOptions extends Ext
 					continue;
 				}
 
+				// This will throw if the field isn't found
+				$field = $host->field($crit['origData']);
+
 				// Switch on the condition that has been passed in
 				switch ($crit['condition']) {
 					case '=':
 						// Check if this is the first, or if it is and logic
 						if ($data['logic'] === 'AND' || $first) {
 							// Call the where function for this condition
-							$query->where($crit['origData'], $val1, '=');
+							$query->where($field->dbField(), $val1, '=');
 							// Set first to false so that in future only the logic is checked
 							$first = false;
 						} else {
 							// Call the or_where function - has to be or logic in this block
-							$query->or_where($crit['origData'], $val1, '=');
+							$query->or_where($field->dbField(), $val1, '=');
 						}
 
 						break;
 					case '!=':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1, '<>');
+							$query->where($field->dbField(), $val1, '<>');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1, '<>');
+							$query->or_where($field->dbField(), $val1, '<>');
 						}
 
 						break;
 					case 'contains':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], '%' . $val1 . '%', 'LIKE');
+							$query->where($field->dbField(), '%' . $val1 . '%', 'LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], '%' . $val1 . '%', 'LIKE');
+							$query->or_where($field->dbField(), '%' . $val1 . '%', 'LIKE');
 						}
 
 						break;
 					case '!contains':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], '%' . $val1 . '%', 'NOT LIKE');
+							$query->where($field->dbField(), '%' . $val1 . '%', 'NOT LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], '%' . $val1 . '%', 'NOT LIKE');
+							$query->or_where($field->dbField(), '%' . $val1 . '%', 'NOT LIKE');
 						}
 
 						break;
 					case 'starts':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1 . '%', 'LIKE');
+							$query->where($field->dbField(), $val1 . '%', 'LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1 . '%', 'LIKE');
+							$query->or_where($field->dbField(), $val1 . '%', 'LIKE');
 						}
 
 						break;
 					case '!starts':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1 . '%', 'NOT LIKE');
+							$query->where($field->dbField(), $val1 . '%', 'NOT LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1 . '%', 'NOT LIKE');
+							$query->or_where($field->dbField(), $val1 . '%', 'NOT LIKE');
 						}
 
 						break;
 					case 'ends':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], '%' . $val1, 'LIKE');
+							$query->where($field->dbField(), '%' . $val1, 'LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], '%' . $val1, 'LIKE');
+							$query->or_where($field->dbField(), '%' . $val1, 'LIKE');
 						}
 
 						break;
 					case '!ends':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], '%' . $val1, 'NOT LIKE');
+							$query->where($field->dbField(), '%' . $val1, 'NOT LIKE');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], '%' . $val1, 'NOT LIKE');
+							$query->or_where($field->dbField(), '%' . $val1, 'NOT LIKE');
 						}
 
 						break;
 					case '<':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1, '<');
+							$query->where($field->dbField(), $val1, '<');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1, '<');
+							$query->or_where($field->dbField(), $val1, '<');
 						}
 
 						break;
 					case '<=':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1, '<=');
+							$query->where($field->dbField(), $val1, '<=');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1, '<=');
+							$query->or_where($field->dbField(), $val1, '<=');
 						}
 
 						break;
 					case '>=':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1, '>=');
+							$query->where($field->dbField(), $val1, '>=');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1, '>=');
+							$query->or_where($field->dbField(), $val1, '>=');
 						}
 
 						break;
 					case '>':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where($crit['origData'], $val1, '>');
+							$query->where($field->dbField(), $val1, '>');
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], $val1, '>');
+							$query->or_where($field->dbField(), $val1, '>');
 						}
 
 						break;
@@ -509,42 +513,42 @@ class SearchBuilderOptions extends Ext
 						if ($data['logic'] === 'AND' || $first) {
 							$query->where_group(static function ($q) use ($crit, $val1, $val2) {
 								$q
-									->where($crit['origData'], is_numeric($val1) ? (int) $val1 : $val1, '>=')
-									->where($crit['origData'], is_numeric($val2) ? (int) $val2 : $val2, '<=');
+									->where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '>=')
+									->where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '<=');
 							});
 							$first = false;
 						} else {
 							$query
-								->or_where($crit['origData'], is_numeric($val1) ? (int) $val1 : $val1, '>=')
-								->where($crit['origData'], is_numeric($val2) ? (int) $val2 : $val2, '<=');
+								->or_where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '>=')
+								->where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '<=');
 						}
 
 						break;
 					case '!between':
 						if ($data['logic'] === 'AND' || $first) {
 							$query->where_group(static function ($q) use ($crit, $val1, $val2) {
-								$q->where($crit['origData'], is_numeric($val1) ? (int) $val1 : $val1, '<')->or_where($crit['origData'], is_numeric($val2) ? (int) $val2 : $val2, '>');
+								$q->where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '<')->or_where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '>');
 							});
 							$first = false;
 						} else {
-							$query->or_where($crit['origData'], is_numeric($val1) ? (int) $val1 : $val1, '<')->or_where($crit['origData'], is_numeric($val2) ? (int) $val2 : $val2, '>');
+							$query->or_where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '<')->or_where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '>');
 						}
 
 						break;
 					case 'null':
 						if ($data['logic'] === 'AND' || $first) {
 							$query->where_group(static function ($q) use ($crit) {
-								$q->where($crit['origData'], null, '=');
+								$q->where($field->dbField(), null, '=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
-									$q->or_where($crit['origData'], '', '=');
+									$q->or_where($field->dbField(), '', '=');
 								}
 							});
 							$first = false;
 						} else {
 							$query->where_group(static function ($q) use ($crit) {
-								$q->where($crit['origData'], null, '=');
+								$q->where($field->dbField(), null, '=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
-									$q->or_where($crit['origData'], '', '=');
+									$q->or_where($field->dbField(), '', '=');
 								}
 							}, 'OR');
 						}
@@ -553,17 +557,17 @@ class SearchBuilderOptions extends Ext
 					case '!null':
 						if ($data['logic'] === 'AND' || $first) {
 							$query->where_group(static function ($q) use ($crit) {
-								$q->where($crit['origData'], null, '!=');
+								$q->where($field->dbField(), null, '!=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
-									$q->where($crit['origData'], '', '!=');
+									$q->where($field->dbField(), '', '!=');
 								}
 							});
 							$first = false;
 						} else {
 							$query->where_group(static function ($q) use ($crit) {
-								$q->where($crit['origData'], null, '!=');
+								$q->where($field->dbField(), null, '!=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
-									$q->where($crit['origData'], '', '!=');
+									$q->where($field->dbField(), '', '!=');
 								}
 							}, 'OR');
 						}

@@ -1672,6 +1672,8 @@ class Editor extends Ext
 	 */
 	private function _ssp_filter($query, $http)
 	{
+		$that = $this;
+
 		// Global filter
 		$fields = $this->_fields;
 
@@ -1696,8 +1698,8 @@ class Editor extends Ext
 		}
 
 		if (isset($http['searchBuilder']) && $http['searchBuilder'] !== 'false') {
-			$query->where_group(static function ($q) use ($http) {
-				SearchBuilderOptions::ssp($q, $http['searchBuilder']);
+			$query->where_group(static function ($q) use ($that, $http) {
+				SearchBuilderOptions::ssp($q, $http['searchBuilder'], $that);
 			});
 		}
 
