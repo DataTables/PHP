@@ -15,6 +15,7 @@
 namespace DataTables\Editor;
 
 use DataTables\Database\Query;
+use DataTables\Editor;
 use DataTables\Ext;
 
 /**
@@ -348,7 +349,7 @@ class SearchBuilderOptions extends Ext
 	 *
 	 * @param Query  $query Database query object
 	 * @param mixed  $data  SearchBuilder condition parameters
-	 * @param \DataTables\Editor $host  Host Editor instance
+	 * @param Editor $host  Host Editor instance
 	 *
 	 * @internal For use when processing an SSP request to add the require
 	 * conditions.
@@ -368,13 +369,13 @@ class SearchBuilderOptions extends Ext
 				// Check if this is the first, or if it is and logic
 				if ($data['logic'] === 'AND' || $first) {
 					// Call the function for the next group
-					$query->where_group(function ($q) use ($crit, $host) {
+					$query->where_group(static function ($q) use ($crit, $host) {
 						self::ssp($q, $crit, $host);
 					});
 					// Set first to false so that in future only the logic is checked
 					$first = false;
 				} else {
-					$query->where_group(function ($q) use ($crit, $host) {
+					$query->where_group(static function ($q) use ($crit, $host) {
 						self::ssp($q, $crit, $host);
 					}, 'OR');
 				}
