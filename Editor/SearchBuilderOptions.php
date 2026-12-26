@@ -346,9 +346,9 @@ class SearchBuilderOptions extends Ext
 	/**
 	 * Apply SearchBuilder conditions to a sever-side processing request query.
 	 *
-	 * @param Query $query Database query object
-	 * @param mixed $data  SearchBuilder condition parameters
-	 * @param Editor $host Host Editor instance
+	 * @param Query  $query Database query object
+	 * @param mixed  $data  SearchBuilder condition parameters
+	 * @param Editor $host  Host Editor instance
 	 *
 	 * @internal For use when processing an SSP request to add the require
 	 * conditions.
@@ -369,13 +369,13 @@ class SearchBuilderOptions extends Ext
 				if ($data['logic'] === 'AND' || $first) {
 					// Call the function for the next group
 					$query->where_group(static function ($q) use ($crit) {
-						self::ssp($q, $crit);
+						self::ssp($q, $crit, $host);
 					});
 					// Set first to false so that in future only the logic is checked
 					$first = false;
 				} else {
 					$query->where_group(static function ($q) use ($crit) {
-						self::ssp($q, $crit);
+						self::ssp($q, $crit, $host);
 					}, 'OR');
 				}
 			} elseif (isset($crit['condition']) && (isset($crit['value1']) || $crit['condition'] === 'null' || $crit['condition'] === '!null')) {
@@ -511,7 +511,7 @@ class SearchBuilderOptions extends Ext
 						break;
 					case 'between':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where_group(static function ($q) use ($crit, $val1, $val2) {
+							$query->where_group(static function ($q) use ($val1, $val2, $field) {
 								$q
 									->where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '>=')
 									->where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '<=');
@@ -526,7 +526,7 @@ class SearchBuilderOptions extends Ext
 						break;
 					case '!between':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where_group(static function ($q) use ($crit, $val1, $val2) {
+							$query->where_group(static function ($q) use ($val1, $val2, $field) {
 								$q->where($field->dbField(), is_numeric($val1) ? (int) $val1 : $val1, '<')->or_where($field->dbField(), is_numeric($val2) ? (int) $val2 : $val2, '>');
 							});
 							$first = false;
@@ -537,7 +537,7 @@ class SearchBuilderOptions extends Ext
 						break;
 					case 'null':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where_group(static function ($q) use ($crit) {
+							$query->where_group(static function ($q) use ($crit, $field) {
 								$q->where($field->dbField(), null, '=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
 									$q->or_where($field->dbField(), '', '=');
@@ -545,7 +545,7 @@ class SearchBuilderOptions extends Ext
 							});
 							$first = false;
 						} else {
-							$query->where_group(static function ($q) use ($crit) {
+							$query->where_group(static function ($q) use ($crit, $field) {
 								$q->where($field->dbField(), null, '=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
 									$q->or_where($field->dbField(), '', '=');
@@ -556,7 +556,7 @@ class SearchBuilderOptions extends Ext
 						break;
 					case '!null':
 						if ($data['logic'] === 'AND' || $first) {
-							$query->where_group(static function ($q) use ($crit) {
+							$query->where_group(static function ($q) use ($crit, $field) {
 								$q->where($field->dbField(), null, '!=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
 									$q->where($field->dbField(), '', '!=');
@@ -564,7 +564,7 @@ class SearchBuilderOptions extends Ext
 							});
 							$first = false;
 						} else {
-							$query->where_group(static function ($q) use ($crit) {
+							$query->where_group(static function ($q) use ($crit, $field) {
 								$q->where($field->dbField(), null, '!=');
 								if (strpos($crit['type'], 'date') === false && strpos($crit['type'], 'moment') === false && strpos($crit['type'], 'luxon') === false) {
 									$q->where($field->dbField(), '', '!=');
